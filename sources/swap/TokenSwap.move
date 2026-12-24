@@ -5,6 +5,7 @@ address SwapAdmin {
 
 /// Token Swap
 module TokenSwap {
+    use StarcoinFramework::Account;
     use StarcoinFramework::Token;
     use StarcoinFramework::Signer;
     use StarcoinFramework::Compare;
@@ -199,6 +200,7 @@ module TokenSwap {
     fun register_liquidity_token<X: copy + drop + store, Y: copy + drop + store>(signer: &signer) {
         assert_admin(signer);
         Token::register_token<LiquidityToken<X, Y>>(signer, LIQUIDITY_TOKEN_SCALE);
+        Account::do_accept_token<LiquidityToken<X, Y>>(signer);
         let mint_capability = Token::remove_mint_capability<LiquidityToken<X, Y>>(signer);
         let burn_capability = Token::remove_burn_capability<LiquidityToken<X, Y>>(signer);
         move_to(signer, LiquidityTokenCapability{ mint: mint_capability, burn: burn_capability });
@@ -246,7 +248,9 @@ module TokenSwap {
         let liquidity = if (total_supply == 0) {
             // 1000 is the MINIMUM_LIQUIDITY
             // sqrt(x*y) - 1000
-            SafeMath::sqrt_u256(SafeMath::mul_u128(x_value, y_value)) - 1000
+            let root_k = SafeMath::sqrt_u256(SafeMath::mul_u128(x_value, y_value));
+            assert!(root_k > 1000, ERROR_SWAP_ADDLIQUIDITY_INVALID);
+            root_k - 1000
         } else {
             let x_liquidity = SafeMath::safe_mul_div_u128(x_value, total_supply, x_reserve);
             let y_liquidity = SafeMath::safe_mul_div_u128(y_value, total_supply, y_reserve);
@@ -258,10 +262,21 @@ module TokenSwap {
             }
         };
         assert!(liquidity > 0, ERROR_SWAP_ADDLIQUIDITY_INVALID);
-        let token_pair = borrow_global_mut<TokenSwapPair<X, Y>>(TokenSwapConfig::admin_address());
+        let admin_addr = TokenSwapConfig::admin_address();
+        let token_pair = borrow_global_mut<TokenSwapPair<X, Y>>(admin_addr);
         Token::deposit(&mut token_pair.token_x_reserve, x);
         Token::deposit(&mut token_pair.token_y_reserve, y);
-        let liquidity_cap = borrow_global<LiquidityTokenCapability<X, Y>>(TokenSwapConfig::admin_address());
+        let liquidity_cap = borrow_global<LiquidityTokenCapability<X, Y>>(admin_addr);
+        if (total_supply == 0) {
+            // Fail closed: always mint and lock MINIMUM_LIQUIDITY on initial deposit
+            // to prevent first-depositor LP inflation on both new and legacy empty pairs.
+            assert!(
+                Account::is_accepts_token<LiquidityToken<X, Y>>(admin_addr),
+                ERROR_SWAP_ADDLIQUIDITY_INVALID
+            );
+            let min_liquidity = Token::mint_with_capability(&liquidity_cap.mint, 1000);
+            Account::deposit(admin_addr, min_liquidity);
+        };
         let mint_token = Token::mint_with_capability(&liquidity_cap.mint, liquidity);
         update_oracle<X, Y>(x_reserve, y_reserve);
         // emit_mint_event<X, Y>(x_value, y_value, liquidity);
@@ -332,6 +347,7 @@ module TokenSwap {
         let x_in_value = Token::value(&x_in);
         let y_in_value = Token::value(&y_in);
         assert!(x_in_value > 0 || y_in_value > 0, ERROR_SWAP_TOKEN_INSUFFICIENT);
+        assert!(x_out > 0 || y_out > 0, ERROR_SWAP_TOKEN_INSUFFICIENT);
         let (x_reserve, y_reserve) = get_reserves<X, Y>();
         assert!(x_out * 10 <= x_reserve * 3 && y_out * 10 <= y_reserve * 3, ERROR_SWAP_SWAPOUT_OVER_LIMIT);
         let token_pair = borrow_global_mut<TokenSwapPair<X, Y>>(TokenSwapConfig::admin_address());
@@ -344,30 +360,44 @@ module TokenSwap {
                 let y_reserve_new = Token::value(&token_pair.token_y_reserve);
                 let (x_adjusted, y_adjusted);
                 let (fee_numerator, fee_denominator) = TokenSwapConfig::get_poundage_rate<X, Y>();
+                assert!(
+                    fee_denominator > 0 && fee_numerator < fee_denominator,
+                    ERROR_SWAP_SWAPOUT_CALC_INVALID
+                );
                 //                x_adjusted = x_reserve_new * 1000 - x_in_value * 3;
                 //                y_adjusted = y_reserve_new * 1000 - y_in_value * 3;
                 x_adjusted = x_reserve_new * (fee_denominator as u128) - x_in_value * (fee_numerator as u128);
                 y_adjusted = y_reserve_new * (fee_denominator as u128) - y_in_value * (fee_numerator as u128);
-                // x_adjusted, y_adjusted >= x_reserve, y_reserve * 1000000
-                let cmp_order = SafeMath::safe_compare_mul_u128(x_adjusted, y_adjusted, x_reserve, y_reserve * 1000000);
+                // x_adjusted * y_adjusted >= x_reserve * y_reserve * fee_denominator^2
+                let fee_denom_u256 = U256::from_u128((fee_denominator as u128));
+                let fee_denom_sq = U256::mul(fee_denom_u256, fee_denom_u256);
+                let lhs = SafeMath::mul_u128(x_adjusted, y_adjusted);
+                let rhs = U256::mul(SafeMath::mul_u128(x_reserve, y_reserve), fee_denom_sq);
+                let cmp_order = U256::compare(&lhs, &rhs);
                 assert!((EQUAL == cmp_order || GREATER_THAN == cmp_order), ERROR_SWAP_SWAPOUT_CALC_INVALID);
             };
 
-        let (x_swap_fee, y_swap_fee);
-        // cacl and handle swap fee, default fee rate is 3/1000
+        // Calculate and deposit protocol swap fee directly to fee_address so external
+        // callers of TokenSwap::swap cannot retain protocol fees.
         if (TokenSwapConfig::get_swap_fee_switch()) {
             let (actual_fee_operation_numerator, actual_fee_operation_denominator) = cacl_actual_swap_fee_operation_rate<X, Y>();
-            x_swap_fee = Token::withdraw(&mut token_pair.token_x_reserve, SafeMath::safe_mul_div_u128(x_in_value, actual_fee_operation_numerator, actual_fee_operation_denominator));
-            y_swap_fee = Token::withdraw(&mut token_pair.token_y_reserve, SafeMath::safe_mul_div_u128(y_in_value, actual_fee_operation_numerator, actual_fee_operation_denominator));
-        } else {
-            x_swap_fee = Token::zero();
-            y_swap_fee = Token::zero();
+            let x_fee_val = SafeMath::safe_mul_div_u128(x_in_value, actual_fee_operation_numerator, actual_fee_operation_denominator);
+            let y_fee_val = SafeMath::safe_mul_div_u128(y_in_value, actual_fee_operation_numerator, actual_fee_operation_denominator);
+            let fee_address = TokenSwapConfig::fee_address();
+            if (x_fee_val > 0 && Account::is_accepts_token<X>(fee_address)) {
+                let x_fee = Token::withdraw(&mut token_pair.token_x_reserve, x_fee_val);
+                Account::deposit(fee_address, x_fee);
+            };
+            if (y_fee_val > 0 && Account::is_accepts_token<Y>(fee_address)) {
+                let y_fee = Token::withdraw(&mut token_pair.token_y_reserve, y_fee_val);
+                Account::deposit(fee_address, y_fee);
+            };
         };
 
         update_oracle<X, Y>(x_reserve, y_reserve);
         // emit_swap_event<X, Y>(x_in_value, y_out, y_in_value, x_out);
         
-        (x_swapped, y_swapped, x_swap_fee, y_swap_fee)
+        (x_swapped, y_swapped, Token::zero(), Token::zero())
     }
 
     /// Emit token pair register event
@@ -419,12 +449,17 @@ module TokenSwap {
         token_pair.last_block_timestamp = block_timestamp;
     }
 
-    /// if swap fee deposit to fee address fail, return back to lp pool
+    /// Deprecated: protocol fees are now handled internally in swap().
+    /// Rejects non-zero direct donations to prevent LP share inflation attacks.
     public fun return_back_to_lp_pool<X: copy + drop + store,
                                       Y: copy + drop + store>(
         x_in: Token::Token<X>,
         y_in: Token::Token<Y>,
     ) acquires TokenSwapPair {
+        assert!(
+            Token::value(&x_in) == 0 && Token::value(&y_in) == 0,
+            ERROR_SWAP_PRIVILEGE_INSUFFICIENT
+        );
         let token_pair = borrow_global_mut<TokenSwapPair<X, Y>>(TokenSwapConfig::admin_address());
         Token::deposit(&mut token_pair.token_x_reserve, x_in);
         Token::deposit(&mut token_pair.token_y_reserve, y_in);

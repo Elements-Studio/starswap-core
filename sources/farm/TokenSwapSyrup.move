@@ -19,6 +19,7 @@ module TokenSwapSyrup {
     use SwapAdmin::TokenSwapSyrupMultiplierPool;
     use SwapAdmin::TokenSwapGovPoolType::{PoolTypeSyrup};
     use SwapAdmin::TokenSwapConfig;
+    use SwapAdmin::TokenSwapVestarMinter;
     use SwapAdmin::EventUtil;
     use StarcoinFramework::Signer::address_of;
 
@@ -33,6 +34,7 @@ module TokenSwapSyrup {
     const ERROR_ALLOC_MODE_UPGRADE_SWITCH_NOT_TURNED_ON: u64 = 107;
     const ERROR_ALLOC_MODE_UPGRADE_SWITCH_HAS_TURN_ON: u64 = 108;
     const ERROR_UPGRADE_EXTEND_INFO_HAS_EXISTS: u64 = 109;
+    const ERROR_VESTAR_RECORD_STILL_EXISTS: u64 = 112;
     const ERROR_CONFIG_ERROR: u64 = 110;
     const ERROR_TOKEN_POOL_NOT_EXIST: u64 = 111;
 
@@ -613,6 +615,12 @@ module TokenSwapSyrup {
         // Upgrade if alloc mode upgrade switch turned on
         let syrup = borrow_global<Syrup<TokenT>>(broker_addr);
         if (TokenSwapConfig::get_alloc_mode_upgrade_switch()) {
+            // Require veSTAR minted for this stake id (new or legacy MintRecordList) to be burned before unstaking
+            assert!(
+                !TokenSwapVestarMinter::exists_record<TokenT>(user_addr, id)
+                    && TokenSwapVestarMinter::value_of_id(user_addr, id) == 0,
+                Errors::invalid_state(ERROR_VESTAR_RECORD_STILL_EXISTS)
+            );
             // maybe upgrade under the upgrading switch turned on
             maybe_upgrade_all_stake<TokenT>(signer, &syrup.param_cap);
         };

@@ -14,7 +14,7 @@ task 6 'run'. lines 22-32:
 
 task 7 'run'. lines 34-43:
 {
-  "gas_used": 410980,
+  "gas_used": 443752,
   "status": "Executed"
 }
 
@@ -50,13 +50,13 @@ task 12 'run'. lines 101-120:
 
 task 13 'run'. lines 121-137:
 {
-  "gas_used": 329020,
+  "gas_used": 407401,
   "status": "Executed"
 }
 
 task 14 'run'. lines 138-156:
 {
-  "gas_used": 410852,
+  "gas_used": 408143,
   "status": "Executed"
 }
 

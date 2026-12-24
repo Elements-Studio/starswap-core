@@ -20,7 +20,7 @@ task 6 'run'. lines 43-52:
 
 task 7 'run'. lines 55-68:
 {
-  "gas_used": 465483,
+  "gas_used": 498255,
   "status": "Executed"
 }
 
@@ -32,26 +32,62 @@ task 8 'run'. lines 70-92:
 
 task 9 'run'. lines 95-112:
 {
-  "gas_used": 1264252,
-  "status": "Executed"
+  "gas_used": 680858,
+  "status": {
+    "MoveAbort": {
+      "location": "Script",
+      "abort_code": "1000000"
+    }
+  }
 }
 
 task 10 'run'. lines 114-135:
 {
-  "gas_used": 526978,
-  "status": "Executed"
+  "gas_used": 65935,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x00000000000000000000000000000001",
+          "name": "Account"
+        }
+      },
+      "function": 55,
+      "code_offset": 4
+    }
+  }
 }
 
 task 11 'run'. lines 138-162:
 {
-  "gas_used": 927794,
-  "status": "Executed"
+  "gas_used": 231339,
+  "status": {
+    "MoveAbort": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TokenSwapLibrary"
+        }
+      },
+      "abort_code": "256257"
+    }
+  }
 }
 
 task 12 'run'. lines 164-186:
 {
-  "gas_used": 891480,
-  "status": "Executed"
+  "gas_used": 229160,
+  "status": {
+    "MoveAbort": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TokenSwapLibrary"
+        }
+      },
+      "abort_code": "256257"
+    }
+  }
 }
 
 task 13 'run'. lines 189-209:

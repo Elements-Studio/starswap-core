@@ -88,13 +88,15 @@ module TokenSwapSyrupScript {
     public entry fun unstake<TokenT: store>(signer: signer, id: u64) acquires VestarRouterCapabilityWrapper {
         let user_addr = Signer::address_of(&signer);
         TokenSwapGov::linear_withdraw_syrup(&signer, 0);
-        let (asset_token, reward_token) = TokenSwapSyrup::unstake<TokenT>(&signer, id);
-        Account::deposit<TokenT>(user_addr, asset_token);
-        Account::deposit<STAR::STAR>(user_addr, reward_token);
 
+        // Burn veSTAR before unstaking so TokenSwapSyrup::unstake verifies no unbacked veSTAR remains
         let broker = @SwapAdmin;
         let cap_wrapper = borrow_global<VestarRouterCapabilityWrapper>(broker);
         TokenSwapVestarRouter::unstake_hook<TokenT>(&signer, id, &cap_wrapper.cap);
+
+        let (asset_token, reward_token) = TokenSwapSyrup::unstake<TokenT>(&signer, id);
+        Account::deposit<TokenT>(user_addr, asset_token);
+        Account::deposit<STAR::STAR>(user_addr, reward_token);
     }
 
     /// Boost stake that had staked before the boost function online

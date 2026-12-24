@@ -2,7 +2,6 @@ address SwapAdmin {
 module TimelyReleasePool {
 
     use StarcoinFramework::Errors;
-    use StarcoinFramework::Signer;
     use StarcoinFramework::Timestamp;
     use StarcoinFramework::Token;
 
@@ -11,6 +10,7 @@ module TimelyReleasePool {
     const ERROR_EVENT_INIT_REPEATE: u64 = 3003;
     const ERROR_EVENT_NOT_START_YET: u64 = 3004;
     const ERROR_TRESURY_IS_EMPTY: u64 = 3005;
+    const ERROR_DEPRECATED: u64 = 3006;
 
     struct TimelyReleasePool<phantom PoolT, phantom TokenT> has key {
         // Total treasury amount
@@ -32,106 +32,56 @@ module TimelyReleasePool {
     struct WithdrawCapability<phantom PoolT, phantom TokenT> has key, store {}
 
 
+    /// Deprecated: WithdrawCapability is unbound to broker address (C-1).
     public fun init<PoolT: store, TokenT: store>(
-        sender: &signer,
-        init_token: Token::Token<TokenT>,
-        begin_time: u64,
-        interval: u64,
-        release_per_time: u128
+        _sender: &signer,
+        _init_token: Token::Token<TokenT>,
+        _begin_time: u64,
+        _interval: u64,
+        _release_per_time: u128
     ): WithdrawCapability<PoolT, TokenT> {
-        let sender_addr = Signer::address_of(sender);
-        assert!(
-            !exists<TimelyReleasePool<PoolT, TokenT>>(sender_addr),
-            Errors::invalid_state(ERROR_LINEAR_RELEASE_EXISTS)
-        );
-
-        let total_treasury_amount = Token::value<TokenT>(&init_token);
-        move_to(sender, TimelyReleasePool<PoolT, TokenT> {
-            treasury: init_token,
-            total_treasury_amount,
-            release_per_time,
-            begin_time,
-            latest_withdraw_time: begin_time,
-            latest_release_time: begin_time,
-            interval,
-        });
-
-        WithdrawCapability<PoolT, TokenT> {}
+        Token::destroy_zero(_init_token);
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
-    /// Uninitialize a timely pool
-    public fun uninit<PoolT: store, TokenT: store>(cap: WithdrawCapability<PoolT, TokenT>, broker: address)
-    : Token::Token<TokenT> acquires TimelyReleasePool {
+    /// Deprecated: WithdrawCapability is unbound to broker address (C-1).
+    public fun uninit<PoolT: store, TokenT: store>(cap: WithdrawCapability<PoolT, TokenT>, _broker: address)
+    : Token::Token<TokenT> {
         let WithdrawCapability<PoolT, TokenT> {} = cap;
-        let TimelyReleasePool<PoolT, TokenT> {
-            total_treasury_amount: _,
-            treasury,
-            release_per_time: _,
-            begin_time: _,
-            latest_withdraw_time: _,
-            latest_release_time: _,
-            interval: _,
-        } = move_from<TimelyReleasePool<PoolT, TokenT>>(broker);
-
-        treasury
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
-    /// Deposit token to treasury
+    /// Deprecated: TimelyReleasePool is disabled to prevent C-1/M-6 exploits.
     public fun deposit<PoolT: store, TokenT: store>(
-        broker: address,
-        token: Token::Token<TokenT>
-    ) acquires TimelyReleasePool {
-        // Deposit into treasury
-        let pool = borrow_global_mut<TimelyReleasePool<PoolT, TokenT>>(broker);
-        pool.total_treasury_amount = pool.total_treasury_amount + Token::value(&token);
-        Token::deposit<TokenT>(&mut pool.treasury, token);
-
-        // Update latest release time and latest withdraw time
-        update_pool_times(pool, Timestamp::now_seconds());
+        _broker: address,
+        _token: Token::Token<TokenT>
+    ) {
+        Token::destroy_zero(_token);
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
-    /// Set release per time
+    /// Deprecated: WithdrawCapability is unbound to broker address (C-1).
     public fun set_release_per_time<PoolT: store, TokenT: store>(
-        broker: address,
-        release_per_time: u128,
+        _broker: address,
+        _release_per_time: u128,
         _cap: &WithdrawCapability<PoolT, TokenT>
-    ) acquires TimelyReleasePool {
-        let pool = borrow_global_mut<TimelyReleasePool<PoolT, TokenT>>(broker);
-        pool.release_per_time = release_per_time;
+    ) {
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
+    /// Deprecated: WithdrawCapability is unbound to broker address (C-1).
     public fun set_interval<PoolT: store, TokenT: store>(
-        broker: address,
-        interval: u64,
+        _broker: address,
+        _interval: u64,
         _cap: &WithdrawCapability<PoolT, TokenT>
-    ) acquires TimelyReleasePool {
-        let pool = borrow_global_mut<TimelyReleasePool<PoolT, TokenT>>(broker);
-        pool.interval = interval;
+    ) {
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
-    /// Withdraw from treasury
-    public fun withdraw<PoolT: store, TokenT: store>(broker: address, _cap: &WithdrawCapability<PoolT, TokenT>)
-    : Token::Token<TokenT> acquires TimelyReleasePool {
-        let now_seconds = Timestamp::now_seconds();
-        let pool = borrow_global_mut<TimelyReleasePool<PoolT, TokenT>>(broker);
-        assert!(Token::value(&pool.treasury) > 0, Errors::invalid_state(ERROR_TRESURY_IS_EMPTY));
-        assert!(now_seconds > pool.begin_time, Errors::invalid_state(ERROR_EVENT_NOT_START_YET));
-
-        let rounds = calculate_rounds(now_seconds, pool.latest_release_time, pool.interval);
-
-        // Calculate withdraw amount
-        let withdraw_amount = (rounds as u128) * pool.release_per_time;
-        let treasury_balance = Token::value(&pool.treasury);
-        if (withdraw_amount > treasury_balance) {
-            withdraw_amount = treasury_balance;
-        };
-        let token = Token::withdraw(&mut pool.treasury, withdraw_amount);
-
-        // Update latest release time and latest withdraw time
-        pool.latest_withdraw_time = now_seconds;
-        pool.latest_release_time = pool.latest_release_time + (rounds * pool.interval);
-
-        token
+    /// Deprecated: WithdrawCapability is unbound to broker address (C-1).
+    public fun withdraw<PoolT: store, TokenT: store>(_broker: address, _cap: &WithdrawCapability<PoolT, TokenT>)
+    : Token::Token<TokenT> {
+        abort Errors::invalid_state(ERROR_DEPRECATED)
     }
 
     /// Update latest withdraw time and latest release time of pool
