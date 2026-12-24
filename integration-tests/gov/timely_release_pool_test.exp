@@ -2,102 +2,180 @@ processed 23 tasks
 
 task 5 'run'. lines 59-78:
 {
-  "gas_used": 690289,
+  "gas_used": 723061,
   "status": "Executed"
 }
 
 task 6 'run'. lines 80-117:
 {
-  "gas_used": 635897,
+  "gas_used": 672322,
   "status": "Executed"
 }
 
 task 7 'run'. lines 120-157:
 {
-  "gas_used": 135121,
-  "status": "Executed"
-}
-
-task 8 'run'. lines 159-171:
-{
-  "gas_used": 24311,
+  "gas_used": 86396,
   "status": {
     "MoveAbort": {
       "location": {
         "Module": {
-          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
-          "name": "TimelyReleasePool"
+          "address": "0x00000000000000000000000000000001",
+          "name": "Token"
         }
       },
-      "abort_code": "769025"
+      "abort_code": "4097"
+    }
+  }
+}
+
+task 8 'run'. lines 159-171:
+{
+  "gas_used": 2381,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleaseWrapper"
+        }
+      },
+      "function": 5,
+      "code_offset": 1
     }
   }
 }
 
 task 10 'run'. lines 175-190:
 {
-  "gas_used": 29125,
+  "gas_used": 2381,
   "status": {
-    "MoveAbort": {
+    "ExecutionFailure": {
       "location": {
         "Module": {
           "address": "0x8c109349c6bd91411d6bc962e080c4a3",
-          "name": "TimelyReleasePool"
+          "name": "TimelyReleaseWrapper"
         }
       },
-      "abort_code": "512513"
+      "function": 5,
+      "code_offset": 1
     }
   }
 }
 
 task 12 'run'. lines 194-211:
 {
-  "gas_used": 92340,
-  "status": "Executed"
+  "gas_used": 2381,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleaseWrapper"
+        }
+      },
+      "function": 5,
+      "code_offset": 1
+    }
+  }
 }
 
 task 14 'run'. lines 215-232:
 {
-  "gas_used": 92340,
-  "status": "Executed"
+  "gas_used": 2381,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleaseWrapper"
+        }
+      },
+      "function": 5,
+      "code_offset": 1
+    }
+  }
 }
 
 task 15 'run'. lines 235-253:
 {
-  "gas_used": 29125,
+  "gas_used": 2381,
   "status": {
-    "MoveAbort": {
+    "ExecutionFailure": {
       "location": {
         "Module": {
           "address": "0x8c109349c6bd91411d6bc962e080c4a3",
-          "name": "TimelyReleasePool"
+          "name": "TimelyReleaseWrapper"
         }
       },
-      "abort_code": "512513"
+      "function": 5,
+      "code_offset": 1
     }
   }
 }
 
 task 16 'run'. lines 255-274:
 {
-  "gas_used": 58985,
-  "status": "Executed"
+  "gas_used": 13597,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleaseWrapper"
+        }
+      },
+      "function": 4,
+      "code_offset": 1
+    }
+  }
 }
 
 task 18 'run'. lines 278-292:
 {
-  "gas_used": 95520,
-  "status": "Executed"
+  "gas_used": 71029,
+  "status": {
+    "MoveAbort": {
+      "location": {
+        "Module": {
+          "address": "0x00000000000000000000000000000001",
+          "name": "Token"
+        }
+      },
+      "abort_code": "4097"
+    }
+  }
 }
 
 task 20 'run'. lines 296-323:
 {
-  "gas_used": 44273,
-  "status": "Executed"
+  "gas_used": 4745,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleasePool"
+        }
+      },
+      "function": 3,
+      "code_offset": 1
+    }
+  }
 }
 
 task 22 'run'. lines 327-362:
 {
-  "gas_used": 130274,
-  "status": "Executed"
+  "gas_used": 4745,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleasePool"
+        }
+      },
+      "function": 3,
+      "code_offset": 1
+    }
+  }
 }

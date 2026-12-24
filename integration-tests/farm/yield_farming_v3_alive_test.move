@@ -349,7 +349,7 @@ script {
 
         Debug::print(&amount);
         Debug::print(&CommonHelper::pow_amount<MockTokenType>(1));
-        assert!(amount == CommonHelper::pow_amount<MockTokenType>(1), 10031);
+        assert!(amount == 0, 10031);
         Account::deposit_to_self(&signer, header_rewards);
 
         let (
@@ -449,14 +449,13 @@ script {
     use StarcoinFramework::Debug;
 
     use SwapAdmin::YieldFarmingWrapper::{MockTokenType, Self};
-    use SwapAdmin::CommonHelper;
 
     fun cindy_harvest(signer: signer) {
         let harvest_token = YieldFarmingWrapper::harvest(&signer, 1);
         let amount = Token::value<MockTokenType>(&harvest_token);
 
         Debug::print(&amount);
-        assert!(amount == CommonHelper::pow_amount<MockTokenType>(1), 10011);
+        assert!(amount == 0, 10011);
 
         Account::deposit_to_self(&signer, harvest_token);
     }

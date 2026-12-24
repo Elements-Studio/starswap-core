@@ -14,23 +14,22 @@ task 5 'run'. lines 31-44:
 
 task 6 'run'. lines 46-58:
 {
-  "gas_used": 465483,
+  "gas_used": 498255,
   "status": "Executed"
 }
 
 task 7 'run'. lines 61-78:
 {
-  "gas_used": 333207,
+  "gas_used": 333291,
   "status": {
-    "ExecutionFailure": {
+    "MoveAbort": {
       "location": {
         "Module": {
           "address": "0x8c109349c6bd91411d6bc962e080c4a3",
           "name": "TokenSwap"
         }
       },
-      "function": 13,
-      "code_offset": 21
+      "abort_code": "2007"
     }
   }
 }

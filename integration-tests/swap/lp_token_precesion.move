@@ -198,7 +198,8 @@ script {
         let btc_balance_2 = Account::balance<WBTC>(Signer::address_of(&signer));
 
         Debug::print(&(btc_balance_2 - btc_balance));
-        assert!((btc_balance_2 - btc_balance) == 1123456789987654321, 2002);
+        // MINIMUM_LIQUIDITY (1000) remains permanently locked at @SwapAdmin
+        assert!((btc_balance_2 - btc_balance) == 1123456789987417312, 2002);
     }
 }
 // check: EXECUTED
