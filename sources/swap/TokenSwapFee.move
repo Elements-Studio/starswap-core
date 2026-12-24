@@ -108,9 +108,13 @@ module TokenSwapFee {
     }
 
     fun swap_fee_direct_deposit<X: copy + drop + store, Y: copy + drop + store>(token_x: Token::Token<X>): (bool, u128, u128) {
+        let x_value = Token::value(&token_x);
+        if (x_value == 0) {
+            Token::destroy_zero(token_x);
+            return (false, 0, 0)
+        };
         let fee_address = TokenSwapConfig::fee_address();
         if (Account::is_accepts_token<X>(fee_address)) {
-            let x_value = Token::value(&token_x);
             Account::deposit(fee_address, token_x);
             (true, x_value, x_value)
             //if swap fee deposit to fee address fail, return back to lp pool

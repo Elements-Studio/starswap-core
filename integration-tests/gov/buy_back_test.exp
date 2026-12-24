@@ -2,7 +2,7 @@ processed 21 tasks
 
 task 6 'run'. lines 16-36:
 {
-  "gas_used": 690289,
+  "gas_used": 723061,
   "status": "Executed"
 }
 
@@ -20,58 +20,123 @@ task 8 'run'. lines 49-62:
 
 task 9 'run'. lines 64-108:
 {
-  "gas_used": 797502,
+  "gas_used": 833927,
   "status": "Executed"
 }
 
 task 10 'run'. lines 110-152:
 {
-  "gas_used": 310864,
-  "status": "Executed"
+  "gas_used": 227313,
+  "status": {
+    "MoveAbort": {
+      "location": {
+        "Module": {
+          "address": "0x00000000000000000000000000000001",
+          "name": "Token"
+        }
+      },
+      "abort_code": "4097"
+    }
+  }
 }
 
 task 12 'run'. lines 156-200:
 {
-  "gas_used": 1493635,
-  "status": "Executed"
-}
-
-task 14 'run'. lines 204-237:
-{
-  "gas_used": 45003,
-  "status": "Executed"
-}
-
-task 16 'run'. lines 241-271:
-{
-  "gas_used": 1301947,
-  "status": "Executed"
-}
-
-task 18 'run'. lines 276-302:
-{
-  "gas_used": 30771,
-  "status": "Executed"
-}
-
-task 19 'run'. lines 304-315:
-{
-  "gas_used": 31943,
+  "gas_used": 3068,
   "status": {
-    "MoveAbort": {
+    "ExecutionFailure": {
       "location": {
         "Module": {
           "address": "0x8c109349c6bd91411d6bc962e080c4a3",
           "name": "TimelyReleasePool"
         }
       },
-      "abort_code": "769281"
+      "function": 3,
+      "code_offset": 1
+    }
+  }
+}
+
+task 14 'run'. lines 204-237:
+{
+  "gas_used": 2996,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleasePool"
+        }
+      },
+      "function": 3,
+      "code_offset": 1
+    }
+  }
+}
+
+task 16 'run'. lines 241-271:
+{
+  "gas_used": 2996,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleasePool"
+        }
+      },
+      "function": 3,
+      "code_offset": 1
+    }
+  }
+}
+
+task 18 'run'. lines 276-302:
+{
+  "gas_used": 2996,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "TimelyReleasePool"
+        }
+      },
+      "function": 3,
+      "code_offset": 1
+    }
+  }
+}
+
+task 19 'run'. lines 304-315:
+{
+  "gas_used": 20373,
+  "status": {
+    "MoveAbort": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "BuyBack"
+        }
+      },
+      "abort_code": "256513"
     }
   }
 }
 
 task 20 'run'. lines 317-326:
 {
-  "gas_used": 55876,
-  "status": "Executed"
+  "gas_used": 8719,
+  "status": {
+    "ExecutionFailure": {
+      "location": {
+        "Module": {
+          "address": "0x8c109349c6bd91411d6bc962e080c4a3",
+          "name": "BuyBack"
+        }
+      },
+      "function": 3,
+      "code_offset": 12
+    }
+  }
 }

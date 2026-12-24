@@ -14,25 +14,25 @@ task 4 'run'. lines 18-31:
 
 task 5 'run'. lines 33-44:
 {
-  "gas_used": 465483,
+  "gas_used": 498255,
   "status": "Executed"
 }
 
 task 6 'run'. lines 46-61:
 {
-  "gas_used": 617356,
+  "gas_used": 695737,
   "status": "Executed"
 }
 
 task 7 'run'. lines 62-75:
 {
-  "gas_used": 776449,
+  "gas_used": 744899,
   "status": "Executed"
 }
 
 task 8 'run'. lines 76-90:
 {
-  "gas_used": 290598,
+  "gas_used": 290740,
   "status": {
     "MoveAbort": {
       "location": {
@@ -48,6 +48,6 @@ task 8 'run'. lines 76-90:
 
 task 9 'run'. lines 91-102:
 {
-  "gas_used": 776449,
+  "gas_used": 744899,
   "status": "Executed"
 }

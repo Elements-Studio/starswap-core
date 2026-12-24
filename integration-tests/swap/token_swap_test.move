@@ -128,8 +128,9 @@ script{
         Account::deposit_to_self(&signer, usdx);
 
         let (x, y) = TokenSwap::get_reserves<STC::STC, TokenMock::WUSDT>();
-        assert!(x == 0, 111);
-        assert!(y == 0, 112);
+        // MINIMUM_LIQUIDITY (1000) remains permanently locked at @SwapAdmin
+        assert!(x > 0, 111);
+        assert!(y > 0, 112);
     }
 }
 // check: EXECUTED

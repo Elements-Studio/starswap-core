@@ -563,17 +563,10 @@ module YieldFarmingV3 {
             );
         };
 
+        // Preserve monotonic harvest_index and do not award idle-period emissions
+        // to the first staker when asset_total_weight == 0 (M-3).
         let (harvest_index, gain) = if (farming_asset.asset_total_weight <= 0) {
-            let golbal_pool_info =
-                borrow_global<YieldFarmingGlobalPoolInfo<PoolType>>(broker_addr);
-            let time_period = now_seconds - farming_asset.last_update_timestamp;
-            (
-                0,
-                golbal_pool_info.pool_release_per_second *
-                    (time_period as u128) *
-                    farming_asset_extend.alloc_point /
-                    golbal_pool_info.total_alloc_point
-            )
+            (farming_asset.harvest_index, 0)
         } else {
             (
                 calculate_harvest_index_with_asset_v2<PoolType, AssetT>(
