@@ -268,7 +268,7 @@ module TokenSwapVestarMinter {
         };
 
         let lst = borrow_global_mut<MintRecordListT<TokenT>>(user_addr);
-        maybe_upgrade_records(user_addr, &mut lst.items);
+        maybe_upgrade_records_internal(user_addr, &mut lst.items);
 
         let idx = find_idx_by_id(&lst.items, id);
         assert!(Option::is_none(&idx), Errors::invalid_state(ERROR_ADD_RECORD_ID_INVALID));
@@ -293,7 +293,7 @@ module TokenSwapVestarMinter {
         };
 
         let lst = borrow_global_mut<MintRecordListT<TokenT>>(user_addr);
-        maybe_upgrade_records(user_addr, &mut lst.items);
+        maybe_upgrade_records_internal(user_addr, &mut lst.items);
 
         let idx = find_idx_by_id(&lst.items, id);
         if (Option::is_some(&idx)) {
@@ -357,8 +357,13 @@ module TokenSwapVestarMinter {
         });
     }
 
-    /// Auto convert to new if exist old record list
-    public fun maybe_upgrade_records<TokenT: store>(user_addr: address, items: &mut vector<MintRecordT<TokenT>>) acquires MintRecordList {
+    /// Deprecated: lacked &signer authorization check (M-2).
+    public fun maybe_upgrade_records<TokenT: store>(_user_addr: address, _items: &mut vector<MintRecordT<TokenT>>) {
+        abort Errors::invalid_state(ERROR_NOT_ADMIN)
+    }
+
+    /// Internal: auto convert to new if exist old record list (caller must authenticate user_addr via &signer)
+    fun maybe_upgrade_records_internal<TokenT: store>(user_addr: address, items: &mut vector<MintRecordT<TokenT>>) acquires MintRecordList {
         if (!exists<MintRecordList>(user_addr)) {
             return
         };
